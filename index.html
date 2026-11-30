@@ -1117,7 +1117,7 @@ function renderChrome(){
 }
 /* ═══════════ HOME ═══════════ */
 const Home={
-  heroSeries:null,parallel:null,inds:null,
+  heroSeries:null,parallel:null,
   async loadHero(){
     // null = MAX: ask from well before any provider's first snapshot and let
     // the data layer clamp to whatever history actually exists for this pair.
@@ -1156,12 +1156,6 @@ const Home={
       <div class="sec-h"><b>${T("watchlist")}</b></div>
       <div class="card">${Watch.rows()}
         <div class="row" style="color:var(--gold-dark);font-weight:800" onclick="Watch.addPair()">＋ ${T("add_pair")}</div></div>
-      <div class="sec-h"><b>${T("ind")}</b></div>
-      ${Home.inds===null?`<div class="tiles">${'<div class="tile skel" style="height:66px"></div>'.repeat(3)}</div>`
-        :Home.inds.length?`<div class="tiles">${Home.inds.map(x=>`
-          <div class="tile"><div class="k">${T(x.k)}</div><div class="v">${x.v}</div><div class="y num">${x.y}</div></div>`).join("")}</div>
-          <div class="cap" style="margin-top:5px">${T("ind_src")}</div>`
-        :`<div class="cap">${T("ind_err")}</div>`}
     </div></div>`;
   },
 };
@@ -1429,18 +1423,33 @@ const News={
         cat:News.categorize(title+" "+tag(s,"description")+" "+tag(s,"summary"))};
     }).filter(Boolean)},
   async refresh(){
+    /* A second tap used to start a whole parallel run alongside the first. */
+    if(News.loading)return;
     News.loading=true;News.status={};News.fromCache=false;render("news");
     const queue=News.FEEDS.map((f,i)=>[f,i]),out=[];
+    /* newest first, de-duplicated by link */
+    const publish=()=>{
+      const seen=new Set(),clean=[];
+      const tier=n=>News.PRIORITY.includes(n.src)?0:1;
+      const sorted=out.slice().sort((a,b)=>tier(a)-tier(b)||(b.date||0)-(a.date||0));
+      for(const n of sorted){if(seen.has(n.link))continue;seen.add(n.link);clean.push(n)}
+      if(clean.length){News.items=clean.slice(0,120);News.lastUpd=new Date();News.cache()}
+    };
     const lane=async()=>{while(queue.length){
       const [f,i]=queue.shift();
-      out.push(...await News.loadOne(f[0],f[1],f[2],i));}};
-    await Promise.all(Array.from({length:News.LANES},lane));
-    /* newest first, de-duplicated by link */
-    const seen=new Set(),clean=[];
-    const tier=n=>News.PRIORITY.includes(n.src)?0:1;
-    out.sort((a,b)=>tier(a)-tier(b)||(b.date||0)-(a.date||0));
-    for(const n of out){if(seen.has(n.link))continue;seen.add(n.link);clean.push(n)}
-    if(clean.length){News.items=clean.slice(0,120);News.lastUpd=new Date();News.cache()}
+      out.push(...await News.loadOne(f[0],f[1],f[2],i));
+      publish();render("news");   // each source appears as it lands
+    }};
+    /* Every fetch is already capped, but loadOne walks several proxies in
+       turn, so one bad feed could hold the whole refresh open for minutes
+       with the button sitting there looking dead. After this deadline we
+       publish whatever arrived and hand the UI back; lanes still finishing
+       in the background will have been published by then anyway. */
+    await Promise.race([
+      Promise.all(Array.from({length:News.LANES},lane)),
+      new Promise(r=>setTimeout(r,20000)),
+    ]);
+    publish();
     News.loading=false;News.loaded=true;render("news");render("home");},
   cache(){try{localStorage.setItem("marsad_news",JSON.stringify({
       at:Date.now(),items:News.items.slice(0,60).map(n=>({...n,date:n.date?n.date.toISOString():null}))}))}catch(e){}},
@@ -1506,21 +1515,6 @@ const News={
           <button class="btn o" onclick="News.sourceSheet()">${T("sources")}</button></div></div>`
      :`<div class="ngrid">${list.map((n,i)=>News.card(n,i===featIdx)).join("")}</div>`}
     </div>`},
-};
-/* ═══════════ World Bank indicators ═══════════ */
-const WB={
-  async load(){
-    const IND=[["ind_gdp","NY.GDP.MKTP.CD",v=>v>=1e9?"$"+(v/1e9).toFixed(1)+"B":"$"+(v/1e6).toFixed(0)+"M"],
-               ["ind_inf","FP.CPI.TOTL.ZG",v=>v.toFixed(1)+"%"],
-               ["ind_oil","NY.GDP.PETR.RT.ZS",v=>v.toFixed(1)+"%"]];
-    const out=[];
-    await Promise.all(IND.map(async([k,code,f])=>{try{
-      const r=await fetch(`https://api.worldbank.org/v2/country/LY/indicator/${code}?format=json&per_page=8`,
-        {signal:AbortSignal.timeout(9000)});
-      const j=await r.json();
-      for(const row of(j&&j[1])||[])if(typeof row.value==="number"){out.push({k,v:f(row.value),y:row.date});break}
-    }catch(e){}}));
-    Home.inds=out;render("home");},
 };
 /* ═══════════ DETAIL page ═══════════ */
 const Detail={
@@ -1748,7 +1742,7 @@ const App={
   },1000);
   if(News.hydrate())render();      // show last good articles instantly
   await Data.init();
-  render();Home.loadHero();WB.load();News.refresh();Parallel.load();
+  render();Home.loadHero();News.refresh();Parallel.load();
 })();
 
 </script>
