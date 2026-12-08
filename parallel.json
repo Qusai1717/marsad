@@ -1,4 +1,4 @@
-{"_readme":"Marsad parallel (black) market rate, published once and read by both the website and the app. usdLyd is the CASH rate (physical notes) - not the cheque/sak rate, which trades at a premium. gold18Lyd is LYD per gram of 18-karat gold. 'history' drives the charts: one entry per day recorded, taken from the last post of that day; days with no post are absent rather than interpolated. Regenerate with tools/parse_sayl.py from text copied off the source page. Set usdLyd to null when you have no verified figure - both surfaces hide the section rather than show a number nobody has checked. 'note' is a single space on purpose: app 2.0.1 falls back to a built-in disclaimer when note is empty. Once 2.0.2 has rolled out everywhere this can go back to \"\".","usdLyd":11.32,"gold18Lyd":1008.0,"updated":"2026-12-03T03:55:00+02:00","note":" ","sources":1,"history":[{"d":"2026-01-01","usd":8.65,"gold18":873.0},
+{"_readme":"Marsad parallel (black) market rate, published once and read by both the website and the app. usdLyd is the CASH rate (physical notes) - not the cheque/sak rate, which trades at a premium. gold18Lyd is LYD per gram of 18-karat gold. 'history' drives the charts: one entry per day recorded, taken from the last post of that day; days with no post are absent rather than interpolated. Regenerate with tools/parse_sayl.py from text copied off the source page. Set usdLyd to null when you have no verified figure - both surfaces hide the section rather than show a number nobody has checked. 'note' is a single space on purpose: app 2.0.1 falls back to a built-in disclaimer when note is empty. Once 2.0.2 has rolled out everywhere this can go back to \"\".","usdLyd":11.47,"gold18Lyd":1035.0,"updated":"2026-12-08T03:30:00+02:00","note":" ","sources":1,"history":[{"d":"2026-01-01","usd":8.65,"gold18":873.0},
 {"d":"2026-01-03","usd":8.7,"gold18":885.0},
 {"d":"2026-01-05","usd":8.72,"gold18":890.0},
 {"d":"2026-01-06","usd":8.83,"gold18":925.0},
@@ -217,4 +217,6 @@
 {"d":"2026-11-30","usd":11.3,"gold18":980.0},
 {"d":"2026-12-01","usd":11.37,"gold18":995.0},
 {"d":"2026-12-02","usd":11.3,"gold18":985.0},
-{"d":"2026-12-03","usd":11.32,"gold18":1008.0}]}
+{"d":"2026-12-03","usd":11.32,"gold18":1008.0},
+{"d":"2026-12-05","usd":11.5,"gold18":1040.0},
+{"d":"2026-12-08","usd":11.47,"gold18":1035.0}]}
