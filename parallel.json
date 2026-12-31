@@ -1,8 +1,8 @@
 {
   "_readme": "Marsad parallel (black) market rate, published once and read by both the website and the app. usdLyd is the CASH rate (physical notes) - not the cheque/sak rate, which trades at a premium. gold18Lyd is LYD per gram of 18-karat gold. 'history' drives the charts: one entry per day recorded, taken from the last post of that day; days with no post are absent rather than interpolated. Regenerate with tools/parse_sayl.py from text copied off the source page. Set usdLyd to null when you have no verified figure - both surfaces hide the section rather than show a number nobody has checked. 'note' is a single space on purpose: app 2.0.1 falls back to a built-in disclaimer when note is empty. Once 2.0.2 has rolled out everywhere this can go back to \"\".",
-  "usdLyd": 10.95,
-  "gold18Lyd": 920.0,
-  "updated": "2026-12-30T05:50:00+02:00",
+  "usdLyd": 10.68,
+  "gold18Lyd": 905.0,
+  "updated": "2026-12-31T05:50:00+02:00",
   "note": " ",
   "sources": 1,
   "history": [
@@ -246,6 +246,8 @@
     {"d": "2026-12-26", "usd": 11.24, "gold18": 970.0},
     {"d": "2026-12-27", "usd": 11.25, "gold18": 973.0},
     {"d": "2026-12-28", "usd": 10.95, "gold18": 940.0},
-    {"d": "2026-12-30", "usd": 10.95, "gold18": 920.0}
+    {"d": "2026-12-30", "usd": 10.95, "gold18": 920.0},
+   {"d": "2026-12-31", "usd": 10.68, "gold18": 905.0}
+    
   ]
 }
